@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.3.1
+
+### Fixed
+
+- Tmux sessions are offered as version 2.0.0, so SSH Terminal 1.6.0 can tell a new Tmux Monitor from an old one that made Auto-Tmux open a plain shell
+
 ## 1.3.0
 
 ### Changed
