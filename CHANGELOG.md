@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.3.2
+
+### Fixed
+
+- Attach and pane preview on a Windows host with psmux send a command PowerShell understands instead of a /bin/sh line
+
 ## 1.3.1
 
 ### Fixed
