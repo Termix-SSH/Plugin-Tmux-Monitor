@@ -5,6 +5,7 @@ import {
   attachOrCreateTmuxSession,
   bindPersistentSelection,
   detectTmux,
+  detectTmuxShell,
   tmuxShellForStream,
   waitForTmuxSession,
   type TmuxDetectionResult,
@@ -118,13 +119,16 @@ export function createTmuxSessionsService(ctx: PluginContext): TmuxSessionsV1 {
         hostId === undefined ||
         (await ctx.settings.getHost<boolean>(hostId, "mouseEnabled")) !== false;
       const channel = channelFor(stream);
+      const client = (channel as unknown as { _client?: Client })._client;
+      // A direct attach comes on a fresh connection that was never
+      // detected, and a Windows psmux host needs its own command form.
+      if (client) await detectTmuxShell(client).catch(() => null);
       const session = attachOrCreateTmuxSession(
         channel,
         name,
         newName,
         mouseEnabled,
       );
-      const client = (channel as unknown as { _client?: Client })._client;
       if (mouseEnabled && client && tmuxShellForStream(channel) === "posix") {
         void bindPersistentSelection(client, session).catch((error) =>
           ctx.log.warn(

@@ -213,4 +213,29 @@ describe("a shell handle from another plugin process", () => {
     expect(h.written[0]).toContain("attach-session");
     expect(h.written[0]).toContain("=main");
   });
+
+  it("attaches with the psmux form on a Windows host it never detected (#36)", async () => {
+    const { ctx } = createFakeContext({ pluginId: "tmux-monitor" });
+    const service = createTmuxSessionsService(ctx);
+    const written: string[] = [];
+    const value = {
+      termixShellKey: "psmux-conn",
+      exec: async (command: string) => {
+        if (command.includes("/bin/sh")) {
+          return { stdout: "", stderr: "not recognized", code: 1 };
+        }
+        if (command.includes("-V")) {
+          return { stdout: "tmux 3.4.0\npsmux 3.4.0\n", stderr: "", code: 0 };
+        }
+        return { stdout: "", stderr: "", code: 0 };
+      },
+      write: (data: string) => {
+        written.push(data);
+      },
+    };
+    await service.attachOrCreate(value, "my-session");
+    expect(written).toHaveLength(1);
+    expect(written[0]).not.toContain("/bin/sh");
+    expect(written[0]).toContain("attach-session");
+  });
 });

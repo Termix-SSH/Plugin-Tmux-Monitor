@@ -1,7 +1,7 @@
 {
   "id": "tmux-monitor",
   "name": "Tmux Monitor",
-  "version": "1.3.1",
+  "version": "1.3.2",
   "description": "Browse and control tmux sessions, windows and panes across your hosts.",
   "author": {
     "name": "Termix"
